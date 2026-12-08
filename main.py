@@ -135,8 +135,34 @@ async def main():
             fps.tick(60)
             await asyncio.sleep(0) 
 
+    async def exibir_prologo():
+        """Loop exclusivo para a tela de prólogo."""
+        executando_prologo = True
 
-    await exibir_instruções()  # Exibe a tela de instruções antes do loop principal
+        while executando_prologo:
+            await asyncio.sleep(3) # Aguarda 3 segundos antes de exibir o prólogo
+            prologo = image.load("imagens/prologo.png")
+            prologo = transform.scale(prologo, (600, 600))
+            tela.blit(prologo, (0, 0))
+            # Captura de eventos na tela de prólogo
+            for evento in event.get():
+                if evento.type == QUIT:
+                    quit()
+                    sys.exit()
+                if evento.type == KEYDOWN:
+                    if evento.key == K_r:
+                        executando_prologo = False
+                        await exibir_instruções()  # Sai da tela de prólogo e vai para instruções
+                    if evento.key == K_ESCAPE:
+                        quit()
+                        sys.exit()
+                        
+            display.flip()
+            fps.tick(60)
+            await asyncio.sleep(0) 
+
+
+    await exibir_prologo()  # Exibe a tela de prólogo antes do loop principal
 
     while rodando:
         fps.tick(60)
