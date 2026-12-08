@@ -47,7 +47,6 @@ async def main():
     fonte_subtitulo = font.SysFont("Courier", 20)
 
 
-
     async def exibir_tela_vitoria():
         """Loop exclusivo para a tela de vitória."""
         executando_win = True
@@ -178,6 +177,10 @@ async def main():
                 cx = prota.protapos[0] + 15      # centro horizontal do gato
                 cy = prota.protapos[1] + 25      # centro vertical do gato
                 tiros.append(Tiro(cx, cy, prota.change_to))
+            
+            if e.type == KEYDOWN and e.key == K_f:
+                vidaprota = 0  # Força a derrota do jogador
+
 
         if placar >= 200:
                 await exibir_tela_vitoria()
