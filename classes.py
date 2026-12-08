@@ -23,10 +23,10 @@ x = random.randint(40, 500)
 y = 600
 #libelula
 dx = 0
-dy = random.randint(40, 500)
+dy = 0
 
-fx = 600
-fy = random.randint(40, 500)
+fx = 0
+fy = 600
 
 bx = random.randint(40, 500)
 by = 0

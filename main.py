@@ -25,6 +25,7 @@ async def main():
     vida_libelula2 = 1
     vidadracula = 20
     placar = 0
+    vx, vy = 4, 4
 
     tiros = []                                  
 
@@ -178,7 +179,7 @@ async def main():
                 cy = prota.protapos[1] + 25      # centro vertical do gato
                 tiros.append(Tiro(cx, cy, prota.change_to))
 
-        if placar >= 150:
+        if placar >= 200:
                 await exibir_tela_vitoria()
                 # Reinicia o jogo após a tela de vitória
                 vidaprota = 5
@@ -189,8 +190,8 @@ async def main():
                 placar = 0
                 prota.protapos = (300, 300)
                 flor.florpos = (random.randint(40, 560), 600)
-                libelula.libelulapos = (0, random.randint(40, 560))
-                lib2.libelula2pos = (600, random.randint(40, 560))
+                libelula.libelulapos = (random.randint(0, 600), 0)
+                lib2.libelula2pos = (600, random.randint(0, 600))
                 bat.morcegopos = (random.randint(40, 560), 0)
             
         if vidaprota == 0:
@@ -204,8 +205,8 @@ async def main():
                 placar = 0
                 prota.protapos = (300, 300)
                 flor.florpos = (random.randint(40, 560), 600)
-                libelula.libelulapos = (0, random.randint(40, 560))
-                lib2.libelula2pos = (600, random.randint(40, 560))
+                libelula.libelulapos = (0, 0)
+                lib2.libelula2pos = (0, 600)
                 bat.morcegopos = (random.randint(40, 560), 0)
 
         # ---------------- MOVIMENTO ----------------
@@ -265,21 +266,37 @@ async def main():
 
             #Inimigo libelula
             tela.blit(libelula.libelula, libelula.libelulapos)
-            if libelula.libelulapos[0] > 600:
-                dy_novo = random.randint(40, 560)
-                libelula.libelulapos = (0, dy_novo)
+            x,y = libelula.libelulapos
+            LARGURA, ALTURA = tela.get_size()
+
+            # Saiu pela direita OU por baixo → respawna na borda esquerda ou inferior
+            if x > LARGURA or y > ALTURA:
+                if random.random() < 0.5:
+                    # entra pela borda superior
+                    libelula.libelulapos = (random.randint(0, LARGURA), ALTURA)
+                else:
+                    # entra pela borda esquerda
+                    libelula.libelulapos = (0, random.randint(0, ALTURA))
             else:
-                dx_novo = libelula.libelulapos[0] + 5
-                libelula.libelulapos = (dx_novo, libelula.libelulapos[1])
+                # movimento diagonal: direita + cima
+                libelula.libelulapos = (x + 4, y + 4)
 
             #libelula2
             tela.blit(lib2.libelula2, lib2.libelula2pos)
-            if lib2.libelula2pos[0] < 0:
-                fy_novo = random.randint(40, 560)
-                lib2.libelula2pos = (600, fy_novo)
+            fx,fy = lib2.libelula2pos
+            LARGURA, ALTURA = tela.get_size()
+
+            # Saiu pela direita OU pelo topo? → respawna na borda esquerda ou inferior
+            if fx > LARGURA or fy < 0:
+                if random.random() < 0.5:
+                    # entra pela borda inferior
+                    lib2.libelula2pos = (random.randint(0, LARGURA), ALTURA)
+                else:
+                    # entra pela borda esquerda
+                    lib2.libelula2pos = (0, random.randint(0, ALTURA))
             else:
-                fx_novo = lib2.libelula2pos[0] - 5
-                lib2.libelula2pos = (fx_novo, lib2.libelula2pos[1])
+                # movimento diagonal: direita + cima
+                lib2.libelula2pos = (fx + 4, fy - 4)
 
             #Morcego
             tela.blit(bat.morcego, bat.morcegopos)
