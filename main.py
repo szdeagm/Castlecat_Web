@@ -4,6 +4,9 @@ import random
 import sys
 import asyncio 
 
+tempo_inicial = 0
+tempo_congelado = 0
+
 async def main():
     init()
 
@@ -17,7 +20,6 @@ async def main():
     display.set_caption("CastleCat: Em busca da dignidade do povo felino")
     rodando = True
     fps = time.Clock()
-
     vidaprota = 5
     vida_bat = 1
     vida_flor = 1
@@ -45,7 +47,25 @@ async def main():
     # Fonte
     fonte_titulo = font.SysFont("Courier", 50, bold=True)
     fonte_subtitulo = font.SysFont("Courier", 20)
+    executando_derrota = False
+    executando_win = False
 
+    def cronometro():
+        global tempo_inicial, tempo_congelado
+        
+        # Se o jogo não começou ou o jogador morreu, reseta e mostra "0"
+        if not jogo_iniciado or vidaprota <= 0:
+            tempo_inicial = 0
+            tempo_congelado = 0
+            return "0"
+        
+        # Se o jogo começou agora e o tempo ainda estava zerado, marca o início
+        if tempo_inicial == 0:
+            tempo_inicial = time.get_ticks()
+            
+        segundos = (time.get_ticks() - tempo_inicial) // 1000
+        tempo_congelado = segundos  # Atualiza o tempo congelado
+        return str(segundos)
 
     async def exibir_tela_vitoria():
         """Loop exclusivo para a tela de vitória."""
@@ -57,10 +77,14 @@ async def main():
             # Renderização dos textos
             texto_ganhou = fonte_titulo.render("VOCÊ VENCEU!", True, VERDE)
             texto_instrucao = fonte_subtitulo.render("Pressione R para reiniciar ou ESC para sair", True, BRANCO)
+            texto_placar = fonte_subtitulo.render(f"Seu placar foi {placar}", True, BRANCO)
+            texto_cronometro = fonte_subtitulo.render(f"Tempo: {tempo_congelado} segundos", True, BRANCO)
             
             # Centralizando os textos na tela
             tela.blit(texto_ganhou, (LARGURA // 2 - texto_ganhou.get_width() // 2, ALTURA // 3))
             tela.blit(texto_instrucao, (LARGURA // 2 - texto_instrucao.get_width() // 2, ALTURA // 2))
+            tela.blit(texto_placar, (LARGURA // 2 - texto_placar.get_width() // 2, ALTURA // 2 + 50))
+            tela.blit(texto_cronometro, (LARGURA // 2 - texto_cronometro.get_width() // 2, ALTURA // 2 + 100))
             
             # Captura de eventos na tela de vitória
             for evento in event.get():
@@ -167,7 +191,6 @@ async def main():
     while rodando:
         fps.tick(60)
         await asyncio.sleep(0)
-
         # ---------------- EVENTOS ----------------
         for e in event.get():
             if e.type == QUIT:
@@ -380,8 +403,10 @@ async def main():
         # ---------------- HUD ----------------
         texto = fonte.render("Placar: " + str(placar), True, (255, 255, 255))
         texto2 = fonte.render("Vida: " + str(vidaprota), True, (255, 255, 255))
+        texto3 = fonte.render("Tempo: " + str(cronometro()), True, (255, 255, 255))
         tela.blit(texto, (20, 10))
         tela.blit(texto2, (500, 10))
+        tela.blit(texto3, (250, 10))
 
         display.update()
 
